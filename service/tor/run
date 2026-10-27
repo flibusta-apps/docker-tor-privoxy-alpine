@@ -1,2 +1,2 @@
 #!/bin/sh
-tor -f ./torrc
+exec tor -f /etc/service/tor/torrc

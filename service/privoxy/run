@@ -1,2 +1,2 @@
 #!/bin/sh
-privoxy --no-daemon
+exec chpst -u privoxy privoxy --no-daemon /etc/service/privoxy/config

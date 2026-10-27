@@ -1,1 +1,4 @@
+User tor
+DataDirectory /var/lib/tor
 SOCKSPort 0.0.0.0:9050
+SocksPolicy accept 127.0.0.1, accept 10.0.0.0/8, accept 172.16.0.0/12, accept 192.168.0.0/16, reject *

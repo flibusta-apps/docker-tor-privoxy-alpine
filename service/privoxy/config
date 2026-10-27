@@ -1,2 +1,16 @@
+confdir /etc/privoxy
+templdir /etc/privoxy/templates
+actionsfile match-all.action
+actionsfile default.action
+actionsfile user.action
+filterfile default.filter
 listen-address 0.0.0.0:8118
-forward-socks5 / localhost:9050 .
+permit-access 127.0.0.1
+permit-access 10.0.0.0/8
+permit-access 172.16.0.0/12
+permit-access 192.168.0.0/16
+forward-socks5t / 127.0.0.1:9050 .
+toggle 0
+enable-remote-toggle 0
+enable-edit-actions 0
+debug 4096

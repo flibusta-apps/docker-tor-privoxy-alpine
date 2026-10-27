@@ -1,21 +1,27 @@
-# tor-privoxy-alpine
+# docker-tor-privoxy-alpine
 
-The smallest (**15 MB**) docker image with Tor and Privoxy on Alpine Linux.
+Small Alpine-based image running Tor and Privoxy (supervised by runit).
+Privoxy exposes an HTTP proxy on port `8118` that forwards traffic through
+Tor's SOCKS5 port (`9050`). Both services run as unprivileged users and access
+is limited to loopback and private (RFC1918) networks.
+
+Image: `ghcr.io/<owner>/docker-tor-privoxy-alpine` (tags: `latest`, `sha-<short>`).
+
+## Usage
 
 ```
-docker run -d -p 8118:8118 -p 9050:9050 rdsubhas/tor-privoxy-alpine
-curl --proxy localhost:8118 https://www.google.com
+docker run -d -p 127.0.0.1:8118:8118 ghcr.io/<owner>/docker-tor-privoxy-alpine
+curl --proxy 127.0.0.1:8118 https://check.torproject.org/api/ip
 ```
 
-And that's it! Read the accompanying [blog post](https://medium.com/@rdsubhas/docker-image-with-tor-privoxy-and-a-process-manager-under-15-mb-c9e344111b61) for more details.
+Do not publish the ports on public interfaces; bind to `127.0.0.1` or keep the
+container on an internal docker network only. The image has a `HEALTHCHECK`
+that verifies Tor bootstrap through Privoxy (it may take up to ~2 minutes).
 
-## Known Issues
+## Role in flibusta-apps
 
-* When running in interactive mode, pressing Ctrl+C doesn't cleanly exit. For now, run it in detached mode (`-d`). Calling `docker stop` cleanly exits though.
-* We're using `testing` versions of tor and runit in Alpine. Got to keep an eye on future builds, until those packages reach `main` in Alpine.
+Used as an HTTP proxy by `books_downloader` to reach book mirrors via Tor.
 
-## Other interesting projects
+## License
 
-* [s6 supervision suite](http://skarnet.org/software/s6/index.html), similar to runit and daemontools
-* [s6-overlay](https://github.com/just-containers/s6-overlay), base container with s6 and alpine
-* [docker-slim](https://github.com/cloudimmunity/docker-slim), a tool to automatically analyze and trim existing fat containers
+MIT

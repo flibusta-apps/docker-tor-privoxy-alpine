@@ -15,8 +15,10 @@ curl --proxy 127.0.0.1:8118 https://check.torproject.org/api/ip
 ```
 
 Do not publish the ports on public interfaces; bind to `127.0.0.1` or keep the
-container on an internal docker network only. The image has a `HEALTHCHECK`
-that verifies Tor bootstrap through Privoxy (it may take up to ~2 minutes).
+container on an internal docker network only. The image's `HEALTHCHECK` checks
+Tor's bootstrap status and SOCKS listener, plus Privoxy's internal status page.
+It does not contact `check.torproject.org`. CI uses that endpoint only for an
+optional end-to-end diagnostic; Tor still needs network access to bootstrap.
 
 ## Role in flibusta-apps
 

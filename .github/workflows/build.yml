@@ -38,22 +38,35 @@ jobs:
           load: true
           tags: smoke-test:latest
 
-      - name: Smoke test (wait for healthy)
+      - name: Smoke test (local health check)
+        id: smoke
+        shell: bash
         run: |
           docker run -d --name smoke smoke-test:latest
-          for i in $(seq 1 36); do
+          for ((attempt=0; attempt<36; attempt++)); do
             status=$(docker inspect -f '{{.State.Health.Status}}' smoke)
             echo "health: $status"
             if [ "$status" = "healthy" ]; then
-              docker rm -f smoke
               exit 0
             fi
             sleep 5
           done
           docker logs smoke
-          docker rm -f smoke
+          docker inspect -f '{{json .State.Health.Log}}' smoke
           echo "Container did not become healthy in 180s" >&2
           exit 1
+
+      - name: Check Tor egress (diagnostic only)
+        continue-on-error: true
+        shell: bash
+        run: |
+          docker exec smoke curl -fsS --max-time 30 --noproxy '' \
+            --proxy http://127.0.0.1:8118 https://check.torproject.org/api/ip |
+            jq -e '.IsTor == true' > /dev/null
+
+      - name: Remove smoke test container
+        if: always() && steps.smoke.outcome != 'skipped'
+        run: docker rm -f smoke
 
       - name: Docker meta
         id: meta
